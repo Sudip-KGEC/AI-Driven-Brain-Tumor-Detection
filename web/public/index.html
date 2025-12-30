@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brain Tumor Detection System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="background-gradient"></div>
+  
+  <header class="main-header">
+    <div class="header-content">
+      <h1 class="title">
+        <i class="fas fa-brain"></i>
+        Brain Tumor Detection System
+      </h1>
+      <p class="subtitle">AI-powered medical imaging analysis for accurate diagnosis</p>
+    </div>
+    
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value" id="totalAnalyses">0</div>
+        <div class="stat-label">Total Analysis</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="tumorDetected">0</div>
+        <div class="stat-label">Tumor Detected</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="normalScans">0</div>
+        <div class="stat-label">Normal Scans</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LEFT: RANDOM IMAGES -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fas fa-images"></i>
+          <h2>Sample Gallery</h2>
+        </div>
+        <button class="btn-secondary" onclick="loadRandomImages()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+      <div class="card-content">
+        <p class="card-description">Click any sample image to analyze it instantly</p>
+        <div id="randomGrid" class="image-grid">
+          <!-- Images loaded by JS -->
+          <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading sample images...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER: UPLOAD & ANALYSIS -->
+<section class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <h2>Analysis Panel</h2>
+    </div>
+  </div>
+  <div class="card-content">
+    <!-- Selected Image Info -->
+<div class="selected-image-info" id="selectedImageInfo" style="display: none;">
+  <div class="selected-image-header">
+    <i class="fas fa-image"></i>
+    <h3>Selected Image</h3>
+  </div>
+
+  <div class="selected-image-details">
+    <img id="selectedImagePreview" class="selected-image-preview" src="" alt="Selected">
+
+    <div class="selected-image-meta">
+      <div class="image-name" id="selectedImageName">No image selected</div>
+      <div class="image-source" id="selectedImageSource">Select an image to analyze</div>
+
+      <!-- ✅ CLEAR SELECTION BUTTON (HERE) -->
+      <button class="btn-secondary" onclick="clearSelection()" style="margin-top: 10px;">
+        <i class="fas fa-times"></i> Clear Selection
+      </button>
+    </div>
+  </div>
+</div>
+
+    
+    <!-- Upload Area (only show when no image is selected from samples) -->
+    <div class="upload-section" id="uploadSection">
+      <div class="upload-area" id="dropZone">
+        <i class="fas fa-file-upload"></i>
+        <h3>Upload MRI Scan</h3>
+        <p class="upload-hint">Supports: JPG, PNG, DICOM formats</p>
+        <input type="file" id="fileInput" accept="image/*">
+        <label for="fileInput" class="btn-upload">
+          <i class="fas fa-folder-open"></i> Browse Files
+        </label>
+      </div>
+      
+      <div class="or-divider">
+        <span>OR</span>
+      </div>
+      
+      <div class="select-sample-hint">
+        <i class="fas fa-mouse-pointer"></i>
+        <p>Click any sample image on the left to analyze it</p>
+      </div>
+    </div>
+    
+    <!-- Analysis Button -->
+    <button class="btn-primary" onclick="analyzeSelectedImage()" id="analyzeBtn">
+      <i class="fas fa-search"></i> Analyze Image
+    </button>
+    
+    <div class="analysis-section">
+      <h3><i class="fas fa-chart-line"></i> Analysis Result</h3>
+      <div id="resultBox" class="result-box">
+        <div class="empty-state">
+          <i class="fas fa-microscope"></i>
+          <p>Select or upload an image to begin analysis</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+    <!-- RIGHT: HISTORY -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fas fa-history"></i>
+          <h2>Analysis History</h2>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon" onclick="exportHistoryToCSV()" title="Export to CSV">
+            <i class="fas fa-download"></i>
+          </button>
+          <button class="btn-danger" onclick="if(confirm('Delete all history?')) { historyList = []; saveState(); renderHistory(); }">
+            <i class="fas fa-trash"></i> Clear All
+          </button>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="history-container" id="historyContainer">
+          <div class="empty-state">
+            <i class="fas fa-clock"></i>
+            <p>No analysis history yet</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Brain Tumor Detection System v1.0 • For medical research purposes only</p>
+    <p class="footer-note">Always consult with healthcare professionals for medical diagnosis</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Add drag and drop functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      
+    //   dropZone.addEventListener('click', () => fileInput.click());
+      
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+      
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+      });
+      
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+          fileInput.files = e.dataTransfer.files;
+          uploadImage();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
